@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Serverless Sticky Notes</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            padding: 16px 24px;
+            background: #ffffff;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 16px 40px 16px;
+        }
+
+        .new-note {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .new-note textarea {
+            flex: 1;
+            min-height: 60px;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            resize: vertical;
+            font-size: 14px;
+        }
+
+        .new-note button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            background: #111827;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .new-note button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .note {
+            padding: 12px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            position: relative;
+            word-wrap: break-word;
+            min-height: 80px;
+            transform: rotate(-1deg);
+        }
+
+        .note:nth-child(2n) {
+            transform: rotate(1deg);
+        }
+
+        .note-content {
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+
+        .note-meta {
+            margin-top: 8px;
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .note-delete {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .status {
+            font-size: 13px;
+            margin-bottom: 8px;
+            min-height: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .new-note {
+                flex-direction: column;
+            }
+
+            .new-note button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Serverless Sticky Notes</h1>
+    <div style="font-size: 12px; color: #555;">AWS: API Gateway · Lambda · DynamoDB · S3 · CloudFront</div>
+</header>
+
+<div class="container">
+    <div class="status" id="status"></div>
+
+    <div class="new-note">
+        <textarea id="noteInput" placeholder="Write a note..."></textarea>
+        <button id="addButton">Add Note</button>
+    </div>
+
+    <div class="notes-grid" id="notesGrid">
+        <!-- Notes will be injected here -->
+    </div>
+</div>
+
+<script>
+    // 🔧 TODO: REPLACE THIS WITH YOUR ACTUAL API BASE URL
+    // Example: "https://abc123xyz.execute-api.ap-southeast-1.amazonaws.com/prod"
+    const API_BASE_URL = "https://qq9gwvv2y5.execute-api.us-east-1.amazonaws.com/prod";
+    // check in API Gateway -> Stages -> prod -> Invoke URL
+    const statusEl = document.getElementById("status");
+    const notesGrid = document.getElementById("notesGrid");
+    const noteInput = document.getElementById("noteInput");
+    const addButton = document.getElementById("addButton");
+
+    // Fixed palette of sticky note colors
+    const COLORS = [
+        "#FFF9C4", // light yellow
+        "#FFECB3", // light amber
+        "#FFE0B2", // light orange
+        "#FFCCBC", // light red
+        "#F8BBD0", // pink
+        "#E1BEE7", // purple
+        "#D1C4E9", // deep purple
+        "#C5CAE9", // indigo
+        "#BBDEFB", // blue
+        "#B3E5FC", // light blue
+        "#B2EBF2", // cyan
+        "#B2DFDB", // teal
+        "#C8E6C9"  // green
+    ];
+
+    function randomColor() {
+        const idx = Math.floor(Math.random() * COLORS.length);
+        return COLORS[idx];
+    }
+
+    function setStatus(message, isError = false) {
+        statusEl.textContent = message || "";
+        statusEl.style.color = isError ? "#b91c1c" : "#111827";
+    }
+
+    async function fetchNotes() {
+        setStatus("Loading notes...");
+        try {
+            const res = await fetch(`${API_BASE_URL}/notes`);
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            renderNotes(data.notes || []);
+            setStatus(`Loaded ${data.notes ? data.notes.length : 0} notes.`);
+        } catch (err) {
+            console.error(err);
+            setStatus("Failed to load notes.", true);
+        }
+    }
+
+    function renderNotes(notes) {
+        notesGrid.innerHTML = "";
+        if (!notes.length) {
+            notesGrid.innerHTML = "<div style='font-size:13px; color:#666;'>No notes yet. Add one above.</div>";
+            return;
+        }
+
+        notes.forEach(note => {
+            const div = document.createElement("div");
+            div.className = "note";
+            div.style.backgroundColor = note.color || randomColor();
+
+            const btn = document.createElement("button");
+            btn.className = "note-delete";
+            btn.innerHTML = "✕";
+            btn.title = "Delete note";
+            btn.addEventListener("click", () => deleteNote(note.note_id));
+
+            const content = document.createElement("div");
+            content.className = "note-content";
+            content.textContent = note.content || "";
+
+            const meta = document.createElement("div");
+            meta.className = "note-meta";
+            meta.textContent = note.created_at ? `Created at: ${note.created_at}` : "";
+
+            div.appendChild(btn);
+            div.appendChild(content);
+            div.appendChild(meta);
+
+            notesGrid.appendChild(div);
+        });
+    }
+
+    async function addNote() {
+        const text = noteInput.value.trim();
+        if (!text) return;
+
+        addButton.disabled = true;
+        setStatus("Saving note...");
+
+        const color = randomColor();
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/notes`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ content: text, color })
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            noteInput.value = "";
+            await fetchNotes();
+            setStatus("Note added.");
+        } catch (err) {
+            console.error(err);
+            setStatus("Failed to add note.", true);
+        } finally {
+            addButton.disabled = false;
+        }
+    }
+
+    async function deleteNote(noteId) {
+        if (!noteId) return;
+        const confirmDelete = confirm("Delete this note?");
+        if (!confirmDelete) return;
+
+        setStatus("Deleting note...");
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/notes/${noteId}`, {
+                method: "DELETE"
+            });
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            await fetchNotes();
+            setStatus("Note deleted.");
+        } catch (err) {
+            console.error(err);
+            setStatus("Failed to delete note.", true);
+        }
+    }
+
+    // Event handlers
+    addButton.addEventListener("click", addNote);
+    noteInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+            addNote();
+        }
+    });
+
+    // Initial load
+    fetchNotes();
+</script>
+</body>
+</html>
