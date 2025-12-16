@@ -78,9 +78,9 @@ sticky-notes-backend/
    * Type: `String`
 4. Create table (default settings)
 
-![Screenshot Description](assets/1.png)
-![Screenshot Description](assets/2.png)
-![Screenshot Description](assets/3.png)
+![Screenshot Description](assets/1.PNG)
+![Screenshot Description](assets/2.PNG)
+![Screenshot Description](assets/3.PNG)
 
 
 ---
@@ -88,11 +88,11 @@ sticky-notes-backend/
 # 🐍 Lambda Backend (Python)
 
 Create a Lambda function named `sticky-notes-api`
-![Screenshot Description](assets/4.png)
-![Screenshot Description](assets/5.png)
-![Screenshot Description](assets/9.png)
-![Screenshot Description](assets/10.png)
-![Screenshot Description](assets/11.png)
+![Screenshot Description](assets/4.PNG)
+![Screenshot Description](assets/5.PNG)
+![Screenshot Description](assets/9.PNG)
+![Screenshot Description](assets/10.PNG)
+![Screenshot Description](assets/11.PNG)
 
 
 ### IAM Permissions Needed
@@ -100,18 +100,18 @@ Create a Lambda function named `sticky-notes-api`
 Attach policy to Lambda role:
 
 * `AmazonDynamoDBFullAccess` (simple for learning)
-![Screenshot Description](assets/6.png)
-![Screenshot Description](assets/7.png)
-![Screenshot Description](assets/8.png)
+![Screenshot Description](assets/6.PNG)
+![Screenshot Description](assets/7.PNG)
+![Screenshot Description](assets/8.PNG)
 ---
 
 # 🌐 API Gateway Setup
 
 Create a REST API:
 
-![Screenshot Description](assets/12.png)
-![Screenshot Description](assets/13.png)
-![Screenshot Description](assets/14.png)
+![Screenshot Description](assets/12.PNG)
+![Screenshot Description](assets/13.PNG)
+![Screenshot Description](assets/14.PNG)
 
 ### Resources:
 
@@ -119,11 +119,11 @@ Create a REST API:
 /notes       → GET, POST
 /notes/{id}  → DELETE
 ```
-![Screenshot Description](assets/15.png)
-![Screenshot Description](assets/16.png)
-![Screenshot Description](assets/17.png)
-![Screenshot Description](assets/18.png)
-![Screenshot Description](assets/19.png)
+![Screenshot Description](assets/15.PNG)
+![Screenshot Description](assets/16.PNG)
+![Screenshot Description](assets/17.PNG)
+![Screenshot Description](assets/18.PNG)
+![Screenshot Description](assets/19.PNG)
 
 ### Enable Proxy Integration
 
@@ -138,7 +138,7 @@ Enable for:
 * `/notes`
 * `/notes/{id}`
 
-![Screenshot Description](assets/20.png)
+![Screenshot Description](assets/20.PNG)
 
 ### Deploy API
 
@@ -151,8 +151,8 @@ GET     /prod/notes
 POST    /prod/notes
 DELETE  /prod/notes/{id}
 ```
-![Screenshot Description](assets/21.png)
-![Screenshot Description](assets/22.png)
+![Screenshot Description](assets/21.PNG)
+![Screenshot Description](assets/22.PNG)
 ---
 
 # 🎨 Frontend (index.html)
@@ -172,12 +172,12 @@ Place the file in your S3 bucket as `index.html`.
 
 Your live site is now available globally.
 
-![Screenshot Description](assets/23.png)
-![Screenshot Description](assets/24.png)
-![Screenshot Description](assets/25.png)
-![Screenshot Description](assets/26.png)
-![Screenshot Description](assets/27.png)
-![Screenshot Description](assets/28.png)
+![Screenshot Description](assets/23.PNG)
+![Screenshot Description](assets/24.PNG)
+![Screenshot Description](assets/25.PNG)
+![Screenshot Description](assets/26.PNG)
+![Screenshot Description](assets/27.PNG)
+![Screenshot Description](assets/28.PNG)
 
 ---
 
